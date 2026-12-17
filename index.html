@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+<body>
+<title>Palabra: Fiestas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* una columna: encabezado, filtro por persona, orden de la celebración */
+:root{--bg:#eef1f5;--card:#fff;--fg:#1b2533;--mut:#5a6678;--line:#d5dbe4;--accent:#1f3a5f;--band:#e3e9f2}
+body{background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:640px;margin:auto;display:grid;gap:16px}
+h1{margin:0;font:700 2rem/1.1 Georgia,serif;color:var(--accent)}
+p{margin:4px 0 0;color:var(--mut)}
+.bar{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;padding:6px 14px;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--fg);cursor:pointer}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+ol{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line)}
+li{border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:4px;align-items:center;padding:6px 12px}
+.head{background:var(--band);font-weight:700}
+.sub{padding-left:28px;color:var(--mut)}
+input{font:inherit;width:100%;box-sizing:border-box;border:1px solid transparent;background:transparent;color:var(--fg);padding:4px 6px;border-radius:4px}
+input:hover{border-color:var(--line)}
+:focus-visible{outline:2px solid var(--accent)}
+h1{display:flex;align-items:center;gap:8px}
+#tema{flex:1;min-width:0;font:inherit;color:inherit;border-color:var(--line);text-transform:uppercase}
+.fecha{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:8px}
+#fecha{width:auto;border-color:var(--line);background:var(--card)}
+header{background:var(--accent);color:#fff;padding:16px;border-radius:12px}
+header h1,header p{color:#fff}
+header #tema,header #fecha{background:#fff;color:var(--fg)}
+.acciones{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;padding:20px 14px;border-radius:16px;background:linear-gradient(135deg,#1f3a5f,#2f7f95)}
+.acciones>*{font:600 16px/1.3 system-ui,sans-serif;padding:14px 20px;border:0;border-radius:14px;text-align:center;text-decoration:none;cursor:pointer}
+#copiar{flex-basis:80%;background:#25c866;color:#08321a}
+#imagen{background:#f0f0f0;color:#111}
+#limpiar,#reset{background:rgba(255,255,255,.18);color:#fff}
+.cuadro{border:2px solid var(--accent);border-radius:12px;background:var(--card);color:var(--accent);padding:12px;text-align:center;font-weight:700}
+ol input{border:1px solid #8b9ab0;border-radius:6px;background:#fff;padding:7px 8px}
+ol input:focus{border-color:var(--accent)}
+textarea{width:100%;box-sizing:border-box;min-height:200px;font:14px system-ui;background:var(--card);color:var(--fg)}
+</style>
+<main>
+<div class="cuadro">CAMINO NEOCATECUMENAL<br>PARROQUIA SAN IGNACIO DE LOYOLA</div>
+<header><h1><label for="tema">Palabra:</label><input id="tema" placeholder="Escribe el tema" autocomplete="off"></h1>
+<div class="fecha"><input type="date" id="fecha" aria-label="Fecha"><strong id="fechaTxt"></strong></div>
+<p>Toca el tema, la fecha, un nombre o una lectura para cambiarlo.</p></header>
+<ol id="lista"></ol>
+<datalist id="libros"></datalist><datalist id="personas"></datalist>
+<div class="acciones">
+<a id="copiar" href="https://wa.me/" target="_blank" rel="noopener">✅ Copiar/Enviar a WhatsApp</a>
+<button id="imagen">🖼️ Enviar como imagen</button>
+<button id="limpiar">🗑️ Limpiar todo</button>
+<button id="reset">↺ Restaurar</button>
+</div>
+<p id="estado" role="status"></p>
+<img id="vista" hidden alt="Imagen de la tabla">
+<textarea id="texto" hidden aria-label="Texto para copiar"></textarea>
+</main>
+<script>
+const J="Juan Carlos",E="Elizabeth",N="Nely",S="Salmistas";
+const base=[["Monición ambiental",J],["Canto de entrada",S],
+["Primera lectura","Éxodo 23, 14-19",E,N],["Canto",S],
+["Segunda lectura","1 Macabeos 4, 52-59",J,E],["Canto",S],
+["Tercera lectura","Apocalipsis 7, 9-12",E,N],["Canto",S],
+["Evangelio","San Juan 7, 9-12",J,"Padre David"]];
+const KEY="palabra-fiestas";
+let data=base.map(r=>[...r]); 
+try{const g=JSON.parse(localStorage.getItem(KEY));if(g&&g.length===base.length)data=g}catch(e){}
+const $=id=>document.getElementById(id);
+const CAB="palabra-cabecera",ORIG={tema:"FIESTAS",fecha:"2026-11-17"};
+let cab={...ORIG};
+try{const c=JSON.parse(localStorage.getItem(CAB));if(c)cab={...ORIG,...c}}catch(e){}
+function fechaLarga(){
+  if(!cab.fecha)return "";
+  const d=new Date(cab.fecha+"T12:00:00");
+  return `${d.toLocaleDateString("es-PE",{weekday:"long"})} ${d.getDate()} de ${d.toLocaleDateString("es-PE",{month:"long"})}`.toUpperCase();
+}
+function cabecera(){$("tema").value=cab.tema;$("fecha").value=cab.fecha;$("fechaTxt").textContent=fechaLarga()}
+function guardar(){try{localStorage.setItem(KEY,JSON.stringify(data));localStorage.setItem(CAB,JSON.stringify(cab))}catch(e){}}
+$("tema").oninput=()=>{cab.tema=$("tema").value;guardar()};
+$("fecha").oninput=()=>{cab.fecha=$("fecha").value;$("fechaTxt").textContent=fechaLarga();guardar()};
+function fila(i,k,label,cls){
+  const d=document.createElement("label");d.className="row "+cls;
+  const s=document.createElement("span");s.textContent=label;
+  const inp=document.createElement("input");inp.id="c"+i+"-"+k;inp.value=data[i][k];
+  inp.setAttribute("list",data[i].length>2&&k===1?"libros":"personas");
+  inp.autocomplete="off";inp.onchange=sugerencias;
+  inp.oninput=()=>{data[i][k]=inp.value;try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}};
+  d.append(s,inp);return d;
+}
+const LIBROS="Génesis,Éxodo,Levítico,Números,Deuteronomio,Josué,Jueces,Rut,1 Samuel,2 Samuel,1 Reyes,2 Reyes,1 Crónicas,2 Crónicas,Esdras,Nehemías,Tobías,Judit,Ester,1 Macabeos,2 Macabeos,Job,Salmos,Proverbios,Eclesiastés,Cantar de los Cantares,Sabiduría,Eclesiástico,Isaías,Jeremías,Lamentaciones,Baruc,Ezequiel,Daniel,Oseas,Joel,Amós,Abdías,Jonás,Miqueas,Nahúm,Habacuc,Sofonías,Ageo,Zacarías,Malaquías,San Mateo,San Marcos,San Lucas,San Juan,Hechos de los Apóstoles,Romanos,1 Corintios,2 Corintios,Gálatas,Efesios,Filipenses,Colosenses,1 Tesalonicenses,2 Tesalonicenses,1 Timoteo,2 Timoteo,Tito,Filemón,Hebreos,Santiago,1 Pedro,2 Pedro,1 Juan,2 Juan,3 Juan,Judas,Apocalipsis".split(",");
+const opciones=l=>l.map(v=>{const o=document.createElement("option");o.value=v;return o});
+$("libros").replaceChildren(...opciones(LIBROS.map(l=>l+" ")));
+function sugerencias(){
+  const n=[...base,...data].flatMap(r=>r.length>2?[r[2],r[3]]:[r[1]]).filter(Boolean);
+  $("personas").replaceChildren(...opciones([...new Set(n)]));
+}
+function pintar(){
+  sugerencias();
+  $("lista").replaceChildren(...data.map((r,i)=>{
+    const li=document.createElement("li"),t=(i+1)+". "+r[0];
+    if(r.length>2)li.append(fila(i,1,t,"head"),fila(i,2,"Monición","sub"),fila(i,3,"Proclamación","sub"));
+    else li.append(fila(i,1,t,""));
+    return li;}));
+}
+$("copiar").onclick=()=>{
+  const t=`*PALABRA: ${cab.tema.toUpperCase()}*\n${fechaLarga()}\n\n`+data.map((r,i)=>r.length>2?`${i+1}. *${r[0]}:* ${r[1]}\n   Monición: ${r[2]}\n   Proclamación: ${r[3]}`:`${i+1}. ${r[0]}: ${r[1]}`).join("\n");
+  const fallo=()=>{$("texto").hidden=false;$("texto").value=t;$("texto").select();$("estado").textContent="Copia el texto seleccionado."};
+  $("copiar").href="https://wa.me/?text="+encodeURIComponent(t);
+  try{navigator.clipboard.writeText(t).then(()=>$("estado").textContent="Texto copiado. Si WhatsApp no se abre, pégalo en tu chat.",fallo)}catch(e){fallo()}
+};
+$("reset").onclick=()=>{data=base.map(r=>[...r]);cab={...ORIG};try{localStorage.removeItem(KEY);localStorage.removeItem(CAB)}catch(e){}cabecera();pintar();$("estado").textContent="Tabla restaurada."};
+let armado;
+function desarmar(){clearTimeout(armado);armado=0;$("limpiar").textContent="🗑️ Limpiar todo"}
+$("limpiar").onclick=()=>{
+  if(!armado){$("limpiar").textContent="Toca otra vez para borrar";armado=setTimeout(desarmar,4000);return}
+  desarmar();
+  data=base.map(r=>r.length>2?[r[0],"","",""]:[r[0],""]);cab={tema:"",fecha:""};
+  guardar();cabecera();pintar();$("vista").hidden=true;$("estado").textContent="Tabla en blanco.";
+};
+function dibujar(){
+  const filas=[];
+  data.forEach((r,i)=>{
+    if(r.length>2)filas.push([i+1+".",r[0].toUpperCase(),r[1],1],["","Monición",r[2]],["","Proclamación",r[3]]);
+    else filas.push([i+1+".",r[0].toUpperCase(),r[1]]);
+  });
+  const W=900,H=44,TOP=160,c=document.createElement("canvas");
+  c.width=W*1.5;c.height=(TOP+filas.length*H+100)*1.5;
+  const x=c.getContext("2d");x.scale(1.5,1.5);
+  x.fillStyle="#fff";x.fillRect(0,0,W,c.height);
+  x.strokeStyle="#1f3a5f";x.lineWidth=2;x.strokeRect(20,20,860,72);
+  x.fillStyle="#1f3a5f";x.textAlign="center";x.textBaseline="middle";x.font="bold 22px Arial";
+  x.fillText("CAMINO NEOCATECUMENAL",450,43,830);x.fillText("PARROQUIA SAN IGNACIO DE LOYOLA",450,71,830);
+  x.lineWidth=1;x.translate(0,80);
+  x.fillStyle="#1f3a5f";x.fillRect(20,20,860,76);
+  x.fillStyle="#c9d4e5";x.fillRect(20,96,860,64);
+  x.textAlign="center";x.textBaseline="middle";x.fillStyle="#10242e";
+  x.fillStyle="#fff";x.font="bold 40px Arial";x.fillText("PALABRA: "+cab.tema.toUpperCase(),450,59,830);
+  x.fillStyle="#1b2533";x.font="bold 28px Arial";x.fillText(fechaLarga(),450,129,830);
+  x.textAlign="left";x.strokeStyle="#9aa6b8";
+  filas.forEach((f,i)=>{
+    const y=TOP+i*H;
+    if(f[3]){x.fillStyle="#e3e9f2";x.fillRect(20,y,860,H)}
+    [[20,60],[80,380],[460,420]].forEach(([a,w],k)=>{
+      x.strokeRect(a,y,w,H);x.fillStyle="#10242e";
+      x.font=(f[3]||(k<2&&f[0])?"bold ":"")+"23px Arial";
+      x.fillText(f[k],a+14,y+H/2,w-24);
+    });
+  });
+  return c;
+}
+let descargas=null;
+window.claude?.use?.("downloads").then(d=>descargas=d);
+$("imagen").onclick=()=>{
+  const c=dibujar();
+  $("vista").src=c.toDataURL("image/png");$("vista").hidden=false;
+  const manual="Mantén presionada la imagen de abajo (o clic derecho) para guardarla o compartirla.";
+  $("estado").textContent=manual;
+  if(descargas)c.toBlob(b=>descargas.save({filename:"palabra-"+(cab.fecha||"tabla")+".png",data:b})
+    .then(()=>$("estado").textContent="Imagen guardada. Adjúntala en WhatsApp.",()=>$("estado").textContent=manual));
+};
+cabecera();pintar();
+</script>
+
+</body>
+</html>
